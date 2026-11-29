@@ -348,9 +348,8 @@ class MainWindow(QMainWindow):
             self.sync_btn.setEnabled(False)
         elif topic == "job.finished":
             self._job_finished(payload.get("job") or {})
-        elif topic == "data.changed":
-            if payload.get("reason") in ("sync", "reset", "delete"):
-                g.reload_account()
+        elif topic == "data.changed" and payload.get("reason") in ("sync", "reset", "delete"):
+            g.reload_account()
         for page in self.pages.values():
             try:
                 page.on_event(topic, payload)
