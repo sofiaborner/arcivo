@@ -1,38 +1,46 @@
-# Building Arcivo for Windows
+# Building Arcivo
 
-## Prerequisites
-- Windows 10/11 x64, **Python 3.14 or newer** (python.org or `winget install Python.Python.3.14`)
-- [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer (`winget install JRSoftware.InnoSetup`)
-- Git (for the build number)
+## Windows
 
-## One command
+Requirements: Windows 10/11 x64, Python 3.14+, and Inno Setup 6 for the installer.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
-This creates `.venv-build`, runs the tests, builds the one-folder app with PyInstaller
-(`packaging/pyinstaller/arcivo.spec`), assembles the portable ZIP (adds `portable.flag`), compiles the installer
-(`packaging/windows/arcivo.iss`) and writes `dist/SHA256SUMS.txt`.
+This builds the PyInstaller application folder, portable ZIP, optional Inno Setup
+installer and SHA256 checksums. See `packaging/windows` for installer resources.
 
-| Output | Description |
-|---|---|
-| `dist/Arcivo/` | `Arcivo.exe` (console home screen + CLI) and `ArcivoDashboard.exe` (windowed desktop app) sharing one runtime |
-| `dist/Arcivo-<ver>-Setup-x64.exe` | per-user installer: no admin rights, Start-menu + optional desktop shortcut, optional PATH entry, uninstaller that asks before removing local data |
-| `dist/Arcivo-<ver>-portable-x64.zip` | unzip anywhere; data stays in `ArcivoData\` beside the exe |
+## Linux (x86_64)
 
-Or just double-click `build.bat`.
+Requirements: Linux x86_64 and Python 3.14+. The build script runs the test suite
+and then creates a portable PyInstaller bundle:
 
-Flags: `-SkipTests`, `-SkipInstaller`, `-Iscc "C:\path\to\ISCC.exe"`, `-Python "py -3.14"`, `-Build <id>`. Inno Setup is found via PATH, the registry and Program Files; if missing, the installer step is skipped with a warning.
+```bash
+bash scripts/build-linux.sh
+```
 
-## CI
+Output: `dist/Arcivo-<version>-linux-x86_64.tar.gz`.
 
-`.github/workflows/ci.yml` lints, tests on Windows + Ubuntu (Python 3.14, headless Qt) and builds a portable
-artifact on `main`. Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`, which builds everything on
-`windows-latest` and drafts a GitHub release with the installer, ZIP and checksums.
+Extract the archive, then install for the current user and add Arcivo to the GNOME
+application menu:
 
-## Code signing (recommended)
+```bash
+tar -xzf Arcivo-*-linux-x86_64.tar.gz
+cd Arcivo
+./install-user.sh
+```
 
-Unsigned executables trigger SmartScreen warnings. Sign `dist/Arcivo/*.exe` before running Inno Setup and the
-installer afterwards, e.g. `signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /a <file>`, or
-add `SignTool=` to `arcivo.iss`.
+This installs under `~/.local/opt/arcivo`, with a desktop entry and icon under
+`~/.local/share`. No administrator privileges are required. You can also launch
+`./ArcivoDashboard` and use `./Arcivo --help` directly from the extracted folder.
+
+The Linux artifact is currently a portable x86_64 TAR.GZ, not an AppImage or native
+RPM/DEB package. PyInstaller builds must run on Linux; it does not cross-compile
+between operating systems. Native Fedora RPM and Debian packages can be added later.
+
+## CI and releases
+
+CI tests on Windows and Ubuntu. Non-PR builds produce Windows portable ZIP and
+Linux x86_64 TAR.GZ artifacts. Tagged releases build both platforms and attach
+the resulting files to a single GitHub release.

@@ -20,6 +20,7 @@ classifiers = [
   "Natural Language :: English",
   "Natural Language :: Persian",
   "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.14",
   "Topic :: System :: Archiving",
